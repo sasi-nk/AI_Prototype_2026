@@ -46,9 +46,16 @@ PROFILE = {
             "desc": "Department of Statistics, Faculty of Science",
         },
     ],
-    "skills": [
-        "Statistics", "Data Analysis", "Python", "Flask",
-        "HTML/CSS/JavaScript", "R", "Machine Learning", "Data Visualization",
+    "roles": ["Statistics", "Data Analysis", "AI Prototype", "Python & Flask"],
+    "skills": [   # level = ระดับ 0-100 (ประมาณการ แก้เป็นของจริงได้)
+        {"name": "Statistics", "level": 90},
+        {"name": "Data Analysis", "level": 85},
+        {"name": "Python", "level": 80},
+        {"name": "Flask", "level": 70},
+        {"name": "HTML / CSS / JavaScript", "level": 70},
+        {"name": "R", "level": 75},
+        {"name": "Machine Learning", "level": 65},
+        {"name": "Data Visualization", "level": 75},
     ],
     "projects": [
         {

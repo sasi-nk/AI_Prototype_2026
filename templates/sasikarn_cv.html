@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/cv.css') }}">
 </head>
 <body>
+  <div class="progress" id="progress"></div>
 
-  <!-- แถบนำทางด้านบน -->
   <header class="topbar">
     <div class="topbar-inner">
       <span class="logo" aria-hidden="true">in</span>
@@ -19,19 +19,36 @@
         <a href="#education">Education</a>
         <a href="#skills">Skills</a>
       </nav>
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle dark mode">&#9790;</button>
     </div>
   </header>
 
   <main class="layout">
     <div class="col-main">
 
-      <!-- Profile card -->
+      <!-- Profile -->
       <section class="card profile">
-        <div class="cover"></div>
+        <div class="cover">
+          <!-- HTML: ลาย SVG โค้งปกติ + จุดกระจาย ตามธีมสถิติ -->
+          <svg class="cover-art" viewBox="0 0 800 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path class="bell" d="M0 180 C150 180 220 170 300 110 C340 80 370 20 400 20 C430 20 460 80 500 110 C580 170 650 180 800 180 Z"/>
+            <path class="bell bell2" d="M0 180 C200 180 280 160 340 120 C375 95 390 55 400 55 C410 55 425 95 460 120 C520 160 600 180 800 180 Z"/>
+            <g class="dots">
+              <circle cx="60" cy="40" r="3"/><circle cx="120" cy="90" r="4"/><circle cx="190" cy="55" r="3"/>
+              <circle cx="250" cy="30" r="2.5"/><circle cx="560" cy="45" r="3"/><circle cx="640" cy="95" r="4"/>
+              <circle cx="710" cy="35" r="3"/><circle cx="765" cy="80" r="2.5"/><circle cx="520" cy="25" r="2"/>
+            </g>
+          </svg>
+          <span class="cover-tag">Department of Statistics &bull; KKU</span>
+        </div>
         <div class="profile-body">
-          <div class="avatar" aria-hidden="true">{{ p.name[0] }}</div>
+          <div class="avatar-wrap">
+            <div class="avatar" aria-hidden="true">{{ p.name[0] }}</div>
+            <span class="open-badge">#OpenToWork</span>
+          </div>
           <h1>{{ p.name }}</h1>
           <p class="headline">{{ p.headline }}</p>
+          <p class="role-line">I do <span id="typed" data-roles='{{ p.roles | tojson | forceescape }}'></span><span class="caret">|</span></p>
           <p class="meta">
             {{ p.location }} &nbsp;&bull;&nbsp;
             <button class="link-btn" id="contact-btn" type="button">Contact info</button>
@@ -49,76 +66,89 @@
             <button class="btn btn-outline" id="message-btn" type="button">Message</button>
             <button class="btn btn-ghost" id="print-btn" type="button">Save as PDF</button>
           </div>
+
+          <div class="stats">
+            <div class="stat"><b data-count="{{ p.skills|length }}">0</b><span>Skills</span></div>
+            <div class="stat"><b data-count="{{ p.projects|length }}">0</b><span>Projects</span></div>
+            <div class="stat"><b data-count="{{ p.education|length }}">0</b><span>Education</span></div>
+            <div class="stat"><b data-count="{{ p.languages|length }}">0</b><span>Languages</span></div>
+          </div>
         </div>
       </section>
 
       <!-- About -->
-      <section class="card" id="about">
+      <section class="card reveal" id="about">
         <h2>About</h2>
         <p class="about-text clamped" id="about-text">{{ p.about }}</p>
         <button class="link-btn" id="about-toggle" type="button">…see more</button>
       </section>
 
-      <!-- Experience -->
-      <section class="card" id="experience">
+      <!-- Experience (timeline) -->
+      <section class="card reveal" id="experience">
         <h2>Experience</h2>
-        {% for e in p.experience %}
-        <article class="item">
-          <div class="item-icon" aria-hidden="true">{{ e.org[0] }}</div>
-          <div class="item-body">
-            <h3>{{ e.title }}</h3>
-            <p class="org">{{ e.org }}</p>
-            <p class="muted">{{ e.period }}</p>
-            <p class="muted">{{ e.place }}</p>
-            <p class="desc">{{ e.desc }}</p>
-          </div>
-        </article>
-        {% endfor %}
+        <div class="timeline">
+          {% for e in p.experience %}
+          <article class="item">
+            <div class="item-icon" aria-hidden="true">{{ e.org[0] }}</div>
+            <div class="item-body">
+              <h3>{{ e.title }}</h3>
+              <p class="org">{{ e.org }}</p>
+              <p class="muted">{{ e.period }} &bull; {{ e.place }}</p>
+              <p class="desc">{{ e.desc }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
       </section>
 
       <!-- Education -->
-      <section class="card" id="education">
+      <section class="card reveal" id="education">
         <h2>Education</h2>
-        {% for e in p.education %}
-        <article class="item">
-          <div class="item-icon" aria-hidden="true">{{ e.school[0] }}</div>
-          <div class="item-body">
-            <h3>{{ e.school }}</h3>
-            <p class="org">{{ e.degree }}</p>
-            <p class="muted">{{ e.period }}</p>
-            <p class="desc">{{ e.desc }}</p>
-          </div>
-        </article>
-        {% endfor %}
+        <div class="timeline">
+          {% for e in p.education %}
+          <article class="item">
+            <div class="item-icon" aria-hidden="true">{{ e.school[0] }}</div>
+            <div class="item-body">
+              <h3>{{ e.school }}</h3>
+              <p class="org">{{ e.degree }}</p>
+              <p class="muted">{{ e.period }}</p>
+              <p class="desc">{{ e.desc }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
       </section>
 
       <!-- Projects -->
-      <section class="card" id="projects">
+      <section class="card reveal" id="projects">
         <h2>Projects</h2>
-        {% for pr in p.projects %}
-        <article class="item">
-          <div class="item-body">
+        <div class="proj-grid">
+          {% for pr in p.projects %}
+          <article class="proj">
             <h3>{{ pr.name }}</h3>
             <p class="desc">{{ pr.desc }}</p>
-          </div>
-        </article>
-        {% endfor %}
+          </article>
+          {% endfor %}
+        </div>
       </section>
 
       <!-- Skills -->
-      <section class="card" id="skills">
+      <section class="card reveal" id="skills">
         <h2>Skills</h2>
-        <ul class="skills" id="skill-list">
+        <ul class="skill-bars">
           {% for s in p.skills %}
-          <li><button type="button" class="skill" data-count="0">{{ s }}</button></li>
+          <li>
+            <div class="skill-head">
+              <span>{{ s.name }}</span>
+              <button type="button" class="endorse" data-name="{{ s.name }}" aria-pressed="false">+ Endorse</button>
+            </div>
+            <div class="bar"><div class="fill" data-level="{{ s.level }}"></div></div>
+          </li>
           {% endfor %}
         </ul>
-        <p class="muted small">Click a skill to endorse it.</p>
       </section>
-
     </div>
 
-    <!-- Sidebar -->
     <aside class="col-side">
       <section class="card">
         <h2>Languages</h2>
@@ -127,9 +157,7 @@
         {% endfor %}
       </section>
       <section class="card">
-        <h2>Profile language</h2>
-        <p class="muted">English</p>
-        <h2 class="gap">Public profile &amp; URL</h2>
+        <h2>Public profile &amp; URL</h2>
         <p class="muted">{{ request.host_url }}SasikarnCV</p>
       </section>
     </aside>
