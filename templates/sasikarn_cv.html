@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ p.name }} | CV</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cv.css') }}">
+</head>
+<body>
+
+  <!-- แถบนำทางด้านบน -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="logo" aria-hidden="true">in</span>
+      <input class="search" type="search" placeholder="Search" aria-label="Search">
+      <nav class="topnav" aria-label="Sections">
+        <a href="#about">About</a>
+        <a href="#experience">Experience</a>
+        <a href="#education">Education</a>
+        <a href="#skills">Skills</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="col-main">
+
+      <!-- Profile card -->
+      <section class="card profile">
+        <div class="cover"></div>
+        <div class="profile-body">
+          <div class="avatar" aria-hidden="true">{{ p.name[0] }}</div>
+          <h1>{{ p.name }}</h1>
+          <p class="headline">{{ p.headline }}</p>
+          <p class="meta">
+            {{ p.location }} &nbsp;&bull;&nbsp;
+            <button class="link-btn" id="contact-btn" type="button">Contact info</button>
+          </p>
+          <p class="meta connections">{{ p.connections }} connections</p>
+
+          <div class="contact-box" id="contact-box" hidden>
+            <strong>Email:</strong>
+            <span id="email-text">{{ p.email }}</span>
+            <button class="link-btn" id="copy-btn" type="button">Copy</button>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="connect-btn" type="button">Connect</button>
+            <button class="btn btn-outline" id="message-btn" type="button">Message</button>
+            <button class="btn btn-ghost" id="print-btn" type="button">Save as PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="card" id="about">
+        <h2>About</h2>
+        <p class="about-text clamped" id="about-text">{{ p.about }}</p>
+        <button class="link-btn" id="about-toggle" type="button">…see more</button>
+      </section>
+
+      <!-- Experience -->
+      <section class="card" id="experience">
+        <h2>Experience</h2>
+        {% for e in p.experience %}
+        <article class="item">
+          <div class="item-icon" aria-hidden="true">{{ e.org[0] }}</div>
+          <div class="item-body">
+            <h3>{{ e.title }}</h3>
+            <p class="org">{{ e.org }}</p>
+            <p class="muted">{{ e.period }}</p>
+            <p class="muted">{{ e.place }}</p>
+            <p class="desc">{{ e.desc }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+
+      <!-- Education -->
+      <section class="card" id="education">
+        <h2>Education</h2>
+        {% for e in p.education %}
+        <article class="item">
+          <div class="item-icon" aria-hidden="true">{{ e.school[0] }}</div>
+          <div class="item-body">
+            <h3>{{ e.school }}</h3>
+            <p class="org">{{ e.degree }}</p>
+            <p class="muted">{{ e.period }}</p>
+            <p class="desc">{{ e.desc }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+
+      <!-- Projects -->
+      <section class="card" id="projects">
+        <h2>Projects</h2>
+        {% for pr in p.projects %}
+        <article class="item">
+          <div class="item-body">
+            <h3>{{ pr.name }}</h3>
+            <p class="desc">{{ pr.desc }}</p>
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+
+      <!-- Skills -->
+      <section class="card" id="skills">
+        <h2>Skills</h2>
+        <ul class="skills" id="skill-list">
+          {% for s in p.skills %}
+          <li><button type="button" class="skill" data-count="0">{{ s }}</button></li>
+          {% endfor %}
+        </ul>
+        <p class="muted small">Click a skill to endorse it.</p>
+      </section>
+
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="col-side">
+      <section class="card">
+        <h2>Languages</h2>
+        {% for l in p.languages %}
+        <p class="lang"><strong>{{ l.name }}</strong><br><span class="muted">{{ l.level }}</span></p>
+        {% endfor %}
+      </section>
+      <section class="card">
+        <h2>Profile language</h2>
+        <p class="muted">English</p>
+        <h2 class="gap">Public profile &amp; URL</h2>
+        <p class="muted">{{ request.host_url }}SasikarnCV</p>
+      </section>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/cv.js') }}"></script>
+</body>
+</html>
