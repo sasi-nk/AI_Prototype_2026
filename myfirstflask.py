@@ -87,6 +87,12 @@ def helloKKU():
 def sasikarn_cv():
     return render_template("sasikarn_cv.html", p=PROFILE)
 
+@app.route('/receive_get', methods=['GET'])
+def web_service_API_GET():
+    msg = request.args.get('msg')
+    name = request.args.get('name')
+    print(f'the input message from GET is {msg} from {name}.')
+    return f'{msg} from {name} received !'
 
 if __name__ == "__main__":   # run code
     app.run(host='0.0.0.0',debug=True,port=5001)#host='localhost' = run on internet ,port=5001
